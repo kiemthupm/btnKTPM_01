@@ -401,3 +401,16 @@ def test_TC_RG_013_one_seat_left_registration_success(runner):
     assert row['capacity']-row['n']==1, f'HP101 không còn đúng một chỗ: {row["n"]}/{row["capacity"]}'
     before=count_active(6); r=register(s,6)
     assert 'Đăng ký học phần thành công' in r.text and count_active(6)==before+1
+
+
+def test_TC_RG_014_inactive_term_registration_rejected_without_change(runner):
+    s = runner_session(runner)
+    section_id = 11
+    before = reg_ids(runner['student_id'], section_id)
+
+    r = register(s, section_id)
+
+    after = reg_ids(runner['student_id'], section_id)
+    assert 'REG_TERM_INACTIVE' in r.text
+    assert 'Học kỳ này không phải học kỳ đăng ký hiện tại.' in clean_text(r.text)
+    assert after == before
